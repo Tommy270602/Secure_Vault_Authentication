@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  real-iot-server:
+    build: .
+    command: python -u server.py
+    networks:
+      - attack-net
+
+  iot-server:
+    build: .
+    command: python -u attacker.py
+    ports:
+      - "5001:5000"
+    networks:
+      - attack-net
+    depends_on:
+      - real-iot-server
+
+  iot-victim:
+    build: .
+    # Start victim after attacker is ready
+    command: sh -c "sleep 5 && python -u client.py"
+    environment:
+      - DEVICE_ID=sensor_01
+    depends_on:
+      - iot-server
+    networks:
+      - attack-net
+
+networks:
+  attack-net:
+    driver: bridge

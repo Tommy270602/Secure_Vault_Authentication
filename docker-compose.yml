@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  iot-server:
+    build: .
+    command: python -u server.py
+    ports:
+      - "5000:5000"
+    networks:
+      - iot-net
+
+  iot-device-1:
+    build: .
+    command: sh -c "sleep 4 && python -u client.py"
+    environment:
+      - DEVICE_ID=sensor_01
+    depends_on:
+      - iot-server
+    networks:
+      - iot-net
+
+  iot-device-2:
+    build: .
+    command: sh -c "sleep 10 && python -u client.py"
+    environment:
+      - DEVICE_ID=sensor_02
+    depends_on:
+      - iot-server
+    networks:
+      - iot-net
+
+  iot-device-3:
+    build: .
+    command: sh -c "sleep 16 && python -u client.py"
+    environment:
+      - DEVICE_ID=sensor_03
+    depends_on:
+      - iot-server
+    networks:
+      - iot-net
+
+networks:
+  iot-net:
+    driver: bridge
